@@ -96,6 +96,9 @@ void detect_platform(HardwareInfo& hw) {
             if (g.unified) {
                 hw.apple_chip = hw.cpu.name;  // "Apple M3 Pro"
                 hw.apple_gpu_cores = apple_gpu_core_count();
+                // Virtual machines report "Apple Paravirtual device"; name the chip instead.
+                if (g.name.find("Paravirtual") != std::string::npos && !hw.apple_chip.empty())
+                    g.name = hw.apple_chip + " GPU";
                 g.bandwidth_gbs = apple_chip_bandwidth(hw.apple_chip, hw.apple_gpu_cores);
                 g.bandwidth_source = "table";
             } else {
