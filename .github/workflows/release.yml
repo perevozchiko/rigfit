@@ -24,7 +24,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Configure
-        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+        shell: bash
+        run: |
+          ver="${GITHUB_REF_NAME#v}"
+          if [ "${GITHUB_EVENT_NAME}" = "release" ]; then extra="-DRIGFIT_VERSION_STRING=${ver}"; else extra=""; fi
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release $extra
       - name: Build
         run: cmake --build build --config Release --parallel
       - name: Test

@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.20)
-project(rigfit VERSION 0.9.0 LANGUAGES CXX)
+project(rigfit VERSION 0.1.0 LANGUAGES CXX)
 
 if(APPLE)
   enable_language(OBJCXX)
@@ -10,6 +10,7 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
 option(RIGFIT_BUILD_TESTS "Build unit tests" ON)
+set(RIGFIT_VERSION_STRING "${PROJECT_VERSION}" CACHE STRING "Version shown by rigfit version")
 
 if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
   set(CMAKE_BUILD_TYPE Release)
@@ -37,7 +38,7 @@ endif()
 add_library(rigfit_core STATIC ${RIGFIT_CORE_SOURCES})
 target_include_directories(rigfit_core PUBLIC src)
 target_compile_definitions(rigfit_core PUBLIC
-  RIGFIT_VERSION="${PROJECT_VERSION}")
+  RIGFIT_VERSION="${RIGFIT_VERSION_STRING}")
 
 find_package(Threads REQUIRED)
 target_link_libraries(rigfit_core PUBLIC Threads::Threads)
