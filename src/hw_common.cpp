@@ -283,6 +283,15 @@ HardwareInfo detect_hardware() {
         hw.cpu.logical_threads = static_cast<int>(std::thread::hardware_concurrency());
     }
     detect_platform(hw);
+    {  // "AMD EPYC 9V74 80-Core Processor        " -> single spaces, trimmed
+        std::string clean;
+        for (char c : hw.cpu.name) {
+            if (c == ' ' && (clean.empty() || clean.back() == ' ')) continue;
+            clean += c;
+        }
+        while (!clean.empty() && clean.back() == ' ') clean.pop_back();
+        hw.cpu.name = clean;
+    }
     if (hw.cpu.physical_cores == 0) hw.cpu.physical_cores = std::max(1, hw.cpu.logical_threads / 2);
     return hw;
 }

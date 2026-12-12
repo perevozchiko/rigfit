@@ -98,7 +98,9 @@ void read_dxgi(HardwareInfo& hw, bool have_nvidia) {
     for (UINT i = 0; factory->EnumAdapters1(i, &adapter) != DXGI_ERROR_NOT_FOUND; ++i) {
         DXGI_ADAPTER_DESC1 d{};
         adapter->GetDesc1(&d);
-        const bool software = (d.Flags & DXGI_ADAPTER_FLAG_SOFTWARE) != 0;
+        // Microsoft Basic Render Driver / Remote Display adapters are software.
+        const bool software = (d.Flags & DXGI_ADAPTER_FLAG_SOFTWARE) != 0 || d.VendorId == 0x1414 ||
+                              (d.DedicatedVideoMemory < (256ull << 20) && d.SharedSystemMemory == 0);
         if (!software && !(d.VendorId == 0x10DE && have_nvidia)) {
             GpuInfo g;
             g.name = narrow(d.Description);
