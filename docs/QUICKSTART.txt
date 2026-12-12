@@ -1,0 +1,32 @@
+rigfit — quick start
+====================
+
+1. Unzip. rigfit is a single program; nothing to install.
+
+2. Run it from a terminal in this folder:
+
+   macOS:    xattr -d com.apple.quarantine rigfit   (first time only)
+             ./rigfit
+   Linux:    ./rigfit
+   Windows:  rigfit.exe      (if SmartScreen warns: More info > Run anyway)
+
+   It measures your memory bandwidth (about half a second), then shows the
+   best models for this machine with commands for llama.cpp, Ollama and
+   LM Studio.
+
+3. Useful options:
+   rigfit hw                       hardware report
+   rigfit --use code               coding models only
+   rigfit --ctx 32k                plan for a 32K context
+   rigfit --min-speed 20           you need at least 20 tokens/s
+   rigfit models                   built-in model list
+
+4. Pro (after "rigfit activate YOUR-KEY", once, needs internet):
+   rigfit plan qwen3:30b           plan and commands for any model
+   rigfit plan ~/models/x.gguf     exact plan for a file you have
+   rigfit scan                     every model already on this disk
+   rigfit verify ~/models/x.gguf   measure with llama-bench, calibrate
+   rigfit --all --json             full list, machine-readable
+
+Your key is in your Gumroad receipt. It works on up to 10 of your computers.
+Problems or a refund: reply to the Gumroad receipt email.
