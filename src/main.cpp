@@ -364,8 +364,9 @@ void print_plan(const ModelSpec& m, const Plan& p, const HardwareInfo& hw, const
     if (m.from_file) std::cout << st.dim("  " + m.id);
     std::cout << "\n";
     if (p.placement == Placement::NoFit) {
-        std::cout << "  " << st.red("Does not fit on this machine") << " — needs about " << gb(p.mem.total())
-                  << " even at " << p.quant << ".\n";
+        std::cout << "  " << st.red("Does not fit on this machine") << ": needs about " << gb(p.mem.total())
+                  << " even at " << p.quant << " with a " << p.ctx << "-token context; this machine has "
+                  << gb(std::max(gpu_capacity(hw), ram_capacity(hw))) << " for models.\n";
         for (const auto& w : p.warnings) std::cout << "  ! " << w << "\n";
         return;
     }

@@ -400,11 +400,12 @@ Plan plan_model(const ModelSpec& m, const HardwareInfo& hw, const PlanOptions& o
             best.warnings.push_back(buf);
         } else {
             best.placement = Placement::NoFit;
-            const double need = weight_bytes(m, qs.empty() ? "Q4_K_M" : qs.back()) +
-                                kv_cache_bytes(m, best.ctx, KvType::Q8_0) + compute_buffer_bytes(m);
-            best.mem.weights = weight_bytes(m, qs.empty() ? "Q4_K_M" : qs.back());
             best.quant = qs.empty() ? "" : qs.back();
-            best.warnings.push_back("needs about " + fmt_gb(need) + " at the smallest setting");
+            best.kv = KvType::Q8_0;
+            best.mem.weights = weight_bytes(m, best.quant.empty() ? "Q4_K_M" : best.quant);
+            best.mem.kv = kv_cache_bytes(m, best.ctx, KvType::Q8_0);
+            best.mem.compute = compute_buffer_bytes(m);
+            best.file_size_gb = best.mem.weights / kGB;
             return best;
         }
     }

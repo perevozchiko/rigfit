@@ -154,7 +154,7 @@ TEST_CASE("CPU only, and models that cannot fit") {
     CHECK(small.tps_start > 5);
     Plan huge = plan_model(model("qwen3:235b"), hw, PlanOptions{});
     CHECK(huge.placement == Placement::NoFit);
-    CHECK(!huge.warnings.empty());
+    CHECK(huge.mem.total() > 100 * kGB);
 }
 
 TEST_CASE("forced options are respected") {
