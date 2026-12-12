@@ -6,21 +6,23 @@ rigfit looks at your CPU, RAM, GPU and memory bandwidth, then picks the model,
 quantization, context length and KV cache type that fit — and prints ready
 commands for llama.cpp, Ollama and LM Studio.
 
+Real output on a 4-core cloud machine with no GPU:
+
 ```
 $ rigfit
 Machine  Linux x86_64
-  CPU    AMD Ryzen 7 7700X — 8 cores / 16 threads  [avx2 avx512f]
-  RAM    64.0 GB total, 51.2 GB free now, 62 GB/s measured
-  GPU    NVIDIA GeForce RTX 4070 — 12.9 GB, 504 GB/s (driver), CUDA
+  CPU    Intel(R) Xeon(R) Processor @ 2.10GHz — 4 cores / 4 threads  [avx avx2 fma f16c avx512f avx512_vnni avx512_bf16 amx_tile]
+  RAM    16.9 GB total, 16.5 GB free now, 50 GB/s measured
+  GPU    none usable for LLMs found
 
 Best models for this machine  (use: any, aiming for 10+ tokens/s)
-  #   model              quant    ctx    memory        speed  where
-  1   qwen3:30b          Q4_K_M   16K    20.3 GB      34 t/s  GPU + experts of 22 layers in RAM
-  2   qwen3:14b          Q5_K_M   16K    12.1 GB      41 t/s  all on NVIDIA GeForce RTX 4070
-  3   gemma3:12b         Q6_K     16K    11.9 GB      38 t/s  all on NVIDIA GeForce RTX 4070
+  #   model                        quant    ctx    memory        speed  where
+  1   qwen3:4b                     Q6_K     16K    5.2 GB       11 t/s  CPU + RAM
+  2   gemma3:4b                    Q8_0     16K    5.5 GB       11 t/s  CPU + RAM
+  3   llama3.2:3b                  Q8_0     16K    5.9 GB       13 t/s  CPU + RAM
 
   llama.cpp
-    llama-server -hf unsloth/Qwen3-30B-A3B-GGUF:Q4_K_M -c 16384 -ngl 999 --n-cpu-moe 22 -fa on --jinja
+    llama-server -hf unsloth/Qwen3-4B-GGUF:Q6_K -c 16384 -ngl 0 -t 4 -fa on -ctk q8_0 -ctv q8_0 --jinja
 ```
 
 ## Why not just guess from the file size?
@@ -64,6 +66,7 @@ Checked against llama-bench (llama.cpp) on the same machine, CPU only:
 | Llama 3.2 1B | Q8_0 | 37 t/s | 33.9 t/s |
 | Llama 3.2 1B | F16 | 19 t/s | 17.6 t/s |
 | Llama 3.2 3B | Q4_K_M | 12.8 t/s | 12.4 t/s |
+| Qwen3 MoE, 32 experts, 8 active | Q4_K_M | 24.4 t/s | 22.1 t/s |
 
 Memory figures for GGUF files are exact: rigfit reads every tensor's type and
 shape from the file header (never the weights) and matches the
