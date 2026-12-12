@@ -10,9 +10,6 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
 option(RIGFIT_BUILD_TESTS "Build unit tests" ON)
-option(RIGFIT_UNLOCK_ALL "Development build with every Pro feature unlocked" OFF)
-set(RIGFIT_GUMROAD_PRODUCT_ID "" CACHE STRING "Gumroad product id used to verify license keys")
-set(RIGFIT_BUY_URL "" CACHE STRING "Where to buy a Pro key")
 
 if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
   set(CMAKE_BUILD_TYPE Release)
@@ -23,7 +20,6 @@ set(RIGFIT_CORE_SOURCES
   src/gguf.cpp
   src/hw_common.cpp
   src/json.cpp
-  src/license.cpp
   src/planner.cpp
   src/runtimes.cpp
   src/scan.cpp
@@ -41,12 +37,7 @@ endif()
 add_library(rigfit_core STATIC ${RIGFIT_CORE_SOURCES})
 target_include_directories(rigfit_core PUBLIC src)
 target_compile_definitions(rigfit_core PUBLIC
-  RIGFIT_VERSION="${PROJECT_VERSION}"
-  RIGFIT_GUMROAD_PRODUCT_ID="${RIGFIT_GUMROAD_PRODUCT_ID}"
-  RIGFIT_BUY_URL="${RIGFIT_BUY_URL}")
-if(RIGFIT_UNLOCK_ALL)
-  target_compile_definitions(rigfit_core PUBLIC RIGFIT_UNLOCK_ALL=1)
-endif()
+  RIGFIT_VERSION="${PROJECT_VERSION}")
 
 find_package(Threads REQUIRED)
 target_link_libraries(rigfit_core PUBLIC Threads::Threads)

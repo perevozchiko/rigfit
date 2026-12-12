@@ -1,5 +1,5 @@
 // rigfit — know which local LLM your machine runs, and how to run it.
-// SPDX-License-Identifier: LicenseRef-rigfit-commercial
+// SPDX-License-Identifier: MIT
 #pragma once
 
 #include <cstdint>

@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: LicenseRef-rigfit-commercial
+// SPDX-License-Identifier: MIT
 #include "verify.h"
 
 #include <algorithm>

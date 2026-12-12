@@ -48,13 +48,12 @@ Because file size is only part of it:
 | `rigfit` | best models for this machine with launch commands |
 | `rigfit hw` | CPU, RAM, GPUs, measured memory bandwidth |
 | `rigfit models` | the built-in model list |
-| `rigfit plan <model\|file.gguf>` | plan and commands for one model **(Pro)** |
-| `rigfit scan [dir…]` | plans for the GGUF files already on your disk: Ollama, LM Studio, llama.cpp and Hugging Face caches **(Pro)** |
-| `rigfit verify <file.gguf>` | measures real speed with llama-bench and calibrates **(Pro)** |
-| `rigfit activate <key>` | unlocks Pro |
+| `rigfit plan <model\|file.gguf>` | plan and commands for one model |
+| `rigfit scan [dir…]` | plans for the GGUF files already on your disk: Ollama, LM Studio, llama.cpp and Hugging Face caches |
+| `rigfit verify <file.gguf>` | measures real speed with llama-bench and calibrates |
 
 Options: `--use chat|code|any`, `--ctx 32k`, `--quant Q4_K_M`, `--kv q8_0`,
-`--min-speed 20`, `--cpu-only`, `--all`, `--json` (Pro), `--catalog models.json`.
+`--min-speed 20`, `--cpu-only`, `--all`, `--json`, `--catalog models.json`.
 
 ## Accuracy
 
@@ -77,8 +76,7 @@ after one `rigfit verify`.
 
 ## Privacy
 
-rigfit works offline. The only network request is a single license check
-with Gumroad when you run `rigfit activate`.
+rigfit works offline and sends nothing anywhere.
 
 ## Supported systems
 
@@ -99,4 +97,4 @@ C++20, CMake 3.20+. No dependencies beyond the system.
 
 ## License
 
-Free edition: free for everyone. Pro: one-time purchase, see `LICENSE`.
+MIT, see `LICENSE`. Free for any use. Tests use doctest (MIT), in `third_party/doctest`.

@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: LicenseRef-rigfit-commercial
+// SPDX-License-Identifier: MIT
 #if defined(_WIN32)
 
 #define NOMINMAX

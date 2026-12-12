@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: LicenseRef-rigfit-commercial
+// SPDX-License-Identifier: MIT
 // Small OS helpers: running a program, config paths, finding executables.
 #pragma once
 

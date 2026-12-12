@@ -1,5 +1,5 @@
 // rigfit — know which local LLM your machine runs, and how to run it.
-// SPDX-License-Identifier: LicenseRef-rigfit-commercial
+// SPDX-License-Identifier: MIT
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
@@ -15,7 +15,6 @@
 #include "gguf.h"
 #include "hw.h"
 #include "json.h"
-#include "license.h"
 #include "planner.h"
 #include "runtimes.h"
 #include "scan.h"
@@ -30,8 +29,6 @@ namespace fs = std::filesystem;
 using namespace rigfit;
 
 namespace {
-
-constexpr int kFreeTop = 3;
 
 struct Args {
     std::string command;
@@ -82,12 +79,10 @@ void usage() {
         "  rigfit                       best models for this machine (same as 'rigfit recommend')\n"
         "  rigfit hw                    hardware report: CPU, RAM, GPUs, memory bandwidth\n"
         "  rigfit recommend             ranked models with quant, context and speed\n"
-        "  rigfit plan <model|file>     full plan and launch commands for one model     [Pro]\n"
-        "  rigfit scan [dir...]         plans for the GGUF models already on this disk   [Pro]\n"
-        "  rigfit verify <file.gguf>    measure real speed with llama-bench, calibrate   [Pro]\n"
+        "  rigfit plan <model|file>     full plan and launch commands for one model\n"
+        "  rigfit scan [dir...]         plans for the GGUF models already on this disk\n"
+        "  rigfit verify <file.gguf>    measure real speed with llama-bench, calibrate\n"
         "  rigfit models                list the built-in catalog\n"
-        "  rigfit activate <key>        unlock Pro with your license key\n"
-        "  rigfit license               show license state\n"
         "\n"
         "Options:\n"
         "  --use chat|code|any          what the model is for (default any)\n"
@@ -97,8 +92,8 @@ void usage() {
         "  --min-speed N                tokens/s you need (default 10)\n"
         "  --low-quants                 also consider Q2_K\n"
         "  --cpu-only                   ignore GPUs\n"
-        "  --all                        show every model, not only the top ones      [Pro]\n"
-        "  --json                       machine-readable output                      [Pro]\n"
+        "  --all                        show every model, not only the top ones \n"
+        "  --json                       machine-readable output                 \n"
         "  --catalog FILE               add models from a JSON file\n"
         "  --llama-bench PATH           llama-bench binary for 'verify'\n"
         "  --reps N                     llama-bench repetitions (default 3)\n"
@@ -389,13 +384,6 @@ void print_plan(const ModelSpec& m, const Plan& p, const HardwareInfo& hw, const
     }
 }
 
-void pro_hint(const Style& st, const std::string& what) {
-    std::cout << "\n" << st.dim(what + " is part of rigfit Pro.");
-    if (*buy_url()) std::cout << st.dim(std::string(" Get a key at ") + buy_url() + " and run 'rigfit activate <key>'.");
-    else std::cout << st.dim(" Run 'rigfit activate <key>' with your license key.");
-    std::cout << "\n";
-}
-
 // ---------- commands ----------
 
 HardwareInfo get_hw(const Args& a, const Style& st) {
@@ -408,9 +396,9 @@ HardwareInfo get_hw(const Args& a, const Style& st) {
     return hw;
 }
 
-int cmd_hw(const Args& a, const Style& st, bool pro) {
+int cmd_hw(const Args& a, const Style& st) {
     HardwareInfo hw = get_hw(a, st);
-    if (a.json && pro) {
+    if (a.json) {
         std::cout << hw_json(hw).dump() << "\n";
         return 0;
     }
@@ -418,22 +406,21 @@ int cmd_hw(const Args& a, const Style& st, bool pro) {
     const GpuInfo* g = nullptr;
     double cap = a.opt.cpu_only ? 0 : gpu_capacity(hw, &g);
     std::cout << "\n  For models: " << gb(cap) << " fast GPU memory, " << gb(ram_capacity(hw)) << " RAM\n";
-    if (a.json) pro_hint(st, "JSON output");
     return 0;
 }
 
-int cmd_recommend(Args a, const Style& st, bool pro) {
+int cmd_recommend(Args a, const Style& st) {
     HardwareInfo hw = get_hw(a, st);
     a.opt.calib = load_calibration();
     auto plans = recommend(catalog(), hw, a.opt, a.use);
-    int show = a.all && pro ? static_cast<int>(plans.size()) : (pro ? a.top : kFreeTop);
+    int show = a.all ? static_cast<int>(plans.size()) : a.top;
     std::vector<Plan> top;
     for (const auto& p : plans) {
         if (static_cast<int>(top.size()) >= show) break;
-        if (p.placement == Placement::NoFit && !(a.all && pro)) continue;
+        if (p.placement == Placement::NoFit && !a.all) continue;
         top.push_back(p);
     }
-    if (a.json && pro) {
+    if (a.json) {
         json::Value o = json::Value::object();
         o.set("hardware", hw_json(hw));
         json::Value arr = json::Value::array();
@@ -459,9 +446,7 @@ int cmd_recommend(Args a, const Style& st, bool pro) {
         std::cout << "\n";
         print_plan(*best, top.front(), hw, st);
     }
-    if (!pro) pro_hint(st, "The full ranked list, plans for any model or GGUF file, scanning your downloaded models and speed calibration");
-    else if (!a.all) std::cout << "\n" << st.dim("rigfit plan <model> shows the plan and commands for any of these; --all lists every model.") << "\n";
-    if (a.json && !pro) pro_hint(st, "JSON output");
+    if (!a.all) std::cout << "\n" << st.dim("rigfit plan <model> shows the plan and commands for any of these; --all lists every model.") << "\n";
     return 0;
 }
 
@@ -606,8 +591,8 @@ int cmd_verify(Args a, const Style& st) {
     return 0;
 }
 
-int cmd_models(const Args& a, bool pro) {
-    if (a.json && pro) {
+int cmd_models(const Args& a) {
+    if (a.json) {
         json::Value arr = json::Value::array();
         for (const auto& m : catalog()) {
             json::Value j = json::Value::object();
@@ -635,29 +620,6 @@ int cmd_models(const Args& a, bool pro) {
         for (const auto& t : m.tags) tags += (tags.empty() ? "" : ", ") + t;
         std::printf("  %-24s %-28s %9s %9s  %s\n", m.id.c_str(), m.name.c_str(), params.c_str(),
                     ctx_label(m.ctx_max).c_str(), tags.c_str());
-    }
-    return 0;
-}
-
-int cmd_activate(const Args& a) {
-    if (a.positional.size() != 1) {
-        std::cerr << "rigfit activate: give your license key\n";
-        return 2;
-    }
-    LicenseState s = activate_license(a.positional[0]);
-    std::cout << s.message << "\n";
-    return s.pro ? 0 : 1;
-}
-
-int cmd_license() {
-    LicenseState s = license_state();
-    if (s.pro) {
-        std::cout << "rigfit Pro" << (s.key_hint.empty() ? "" : ", key …" + s.key_hint)
-                  << (s.email.empty() ? "" : ", " + s.email) << "\n";
-        if (!s.message.empty()) std::cout << s.message << "\n";
-    } else {
-        std::cout << "rigfit Free" << (s.message.empty() ? "" : " (" + s.message + ")") << "\n";
-        if (*buy_url()) std::cout << "Pro: " << buy_url() << "\n";
     }
     return 0;
 }
@@ -693,7 +655,6 @@ int main(int argc, char** argv) {
         }
     }
 
-    const bool pro = license_state().pro;
     const std::string& c = a.command;
     try {
         if (c == "help") {
@@ -701,30 +662,15 @@ int main(int argc, char** argv) {
             return 0;
         }
         if (c == "version") {
-            std::cout << "rigfit " RIGFIT_VERSION << (pro ? " Pro" : " Free") << "\n";
+            std::cout << "rigfit " RIGFIT_VERSION "\n";
             return 0;
         }
-        if (c == "hw") return cmd_hw(a, st, pro);
-        if (c == "recommend") return cmd_recommend(a, st, pro);
-        if (c == "models") return cmd_models(a, pro);
-        if (c == "activate") return cmd_activate(a);
-        if (c == "license") return cmd_license();
-        if (c == "deactivate") {
-            std::cout << (deactivate_license() ? "License removed from this machine.\n" : "No license stored.\n");
-            return 0;
-        }
-        if (c == "plan" || c == "scan" || c == "verify") {
-            if (!pro) {
-                std::cout << "'rigfit " << c << "' needs rigfit Pro.";
-                if (*buy_url()) std::cout << " Get a key at " << buy_url() << ",";
-                std::cout << " then run 'rigfit activate <key>'.\nFree: 'rigfit' shows the best "
-                          << kFreeTop << " models for this machine with launch commands.\n";
-                return 3;
-            }
-            if (c == "plan") return cmd_plan(a, st);
-            if (c == "scan") return cmd_scan(a, st);
-            return cmd_verify(a, st);
-        }
+        if (c == "hw") return cmd_hw(a, st);
+        if (c == "recommend") return cmd_recommend(a, st);
+        if (c == "models") return cmd_models(a);
+        if (c == "plan") return cmd_plan(a, st);
+        if (c == "scan") return cmd_scan(a, st);
+        if (c == "verify") return cmd_verify(a, st);
     } catch (const std::exception& e) {
         std::cerr << "rigfit: " << e.what() << "\n";
         return 1;

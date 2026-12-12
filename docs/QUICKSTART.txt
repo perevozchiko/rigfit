@@ -21,12 +21,12 @@ rigfit — quick start
    rigfit --min-speed 20           you need at least 20 tokens/s
    rigfit models                   built-in model list
 
-4. Pro (after "rigfit activate YOUR-KEY", once, needs internet):
+4. More:
    rigfit plan qwen3:30b           plan and commands for any model
    rigfit plan ~/models/x.gguf     exact plan for a file you have
    rigfit scan                     every model already on this disk
    rigfit verify ~/models/x.gguf   measure with llama-bench, calibrate
    rigfit --all --json             full list, machine-readable
 
-Your key is in your Gumroad receipt. It works on up to 10 of your computers.
-Problems or a refund: reply to the Gumroad receipt email.
+rigfit is free and open source (MIT): https://github.com/perevozchiko/rigfit
+Problems and ideas: https://github.com/perevozchiko/rigfit/issues

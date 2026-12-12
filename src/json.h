@@ -1,6 +1,6 @@
-// SPDX-License-Identifier: LicenseRef-rigfit-commercial
+// SPDX-License-Identifier: MIT
 // Minimal JSON value, parser and writer. Enough for rigfit's own files,
-// llama-bench output and license server replies; not a general library.
+// llama-bench output and the user catalog; not a general library.
 #pragma once
 
 #include <map>
