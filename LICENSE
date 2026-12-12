@@ -1,0 +1,23 @@
+rigfit End User License Agreement
+
+Copyright (c) 2026 the rigfit author. All rights reserved.
+
+1. License. When you buy rigfit Pro you get a personal, non-exclusive,
+   non-transferable license to install and use rigfit on up to 10 computers
+   that you own or use. The free edition may be used by anyone on any number
+   of computers.
+
+2. Restrictions. You may not resell, sublicense, share your license key
+   publicly, or remove the license check. You may not redistribute the
+   program except as allowed by the author.
+
+3. Updates. Every 0.x and 1.x release is included in your purchase.
+
+4. No warranty. rigfit is provided "as is". Its speed and memory figures are
+   estimates; actual results depend on your drivers, settings and other
+   programs. The author is not liable for any damages arising from its use.
+
+5. Refunds. If rigfit does not work on your computer, ask for a refund within
+   30 days of purchase.
+
+Third-party code: doctest (MIT, tests only), see third_party/doctest/LICENSE.txt.

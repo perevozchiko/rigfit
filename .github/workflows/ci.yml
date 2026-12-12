@@ -1,0 +1,55 @@
+name: CI
+
+on:
+  push:
+    branches: [master, main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-22.04
+            name: linux-x86_64
+          - os: macos-14
+            name: macos-arm64
+          - os: windows-2022
+            name: windows-x86_64
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configure
+        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DRIGFIT_UNLOCK_ALL=ON
+
+      - name: Build
+        run: cmake --build build --config Release --parallel
+
+      - name: Unit tests
+        run: ctest --test-dir build -C Release --output-on-failure
+
+      - name: Smoke run (real hardware detection)
+        shell: bash
+        run: |
+          BIN=build/rigfit
+          [ -f build/Release/rigfit.exe ] && BIN=build/Release/rigfit.exe
+          "$BIN" --version
+          "$BIN" hw --no-color
+          "$BIN" --no-color
+          "$BIN" plan qwen3:30b --ctx 32k --no-color
+          "$BIN" hw --json > hw.json
+          "$BIN" --json > recommend.json
+          python3 -c "import json; json.load(open('hw.json')); json.load(open('recommend.json')); print('json ok')"
+
+      - name: Upload test build
+        uses: actions/upload-artifact@v4
+        with:
+          name: rigfit-test-${{ matrix.name }}
+          path: |
+            build/rigfit
+            build/Release/rigfit.exe
+          if-no-files-found: error
+          retention-days: 30
